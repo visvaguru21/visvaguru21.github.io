@@ -49,18 +49,29 @@ async function runs() {
   } catch { $('runs').textContent='Update history unavailable. Check the repository’s Actions tab for the latest run.'; }
 }
 async function refresh(){await Promise.all([configuration(),gallery(),runs()]);}
-$('update').onclick = async () => {
-  const prompt = $('prompt');
-  try {
-    await navigator.clipboard.writeText(prompt.textContent.trim());
-    $('notice').textContent = 'Copied. Paste the request into the chat where your skill is installed.';
-  } catch {
-    const range = document.createRange();
-    range.selectNodeContents(prompt);
-    window.getSelection().removeAllRanges();
-    window.getSelection().addRange(range);
-    $('notice').textContent = 'Copy the selected request, then paste it into your chat.';
-  }
-};
+for (const button of document.querySelectorAll('[data-copy-prompt]')) {
+  let resetFeedback;
+  button.addEventListener('click', async () => {
+    const prompt = $(button.dataset.copyPrompt);
+    const title = prompt.previousElementSibling.textContent;
+    const notice = $('notice');
+    notice.textContent = '';
+    try {
+      await navigator.clipboard.writeText(prompt.textContent.trim());
+      button.textContent = 'Copied';
+      notice.textContent = title + ' prompt copied.';
+    } catch {
+      const range = document.createRange();
+      range.selectNodeContents(prompt);
+      const selection = window.getSelection();
+      selection.removeAllRanges();
+      selection.addRange(range);
+      button.textContent = 'Copy selected text';
+      notice.textContent = title + ' prompt selected. Use your device’s copy command.';
+    }
+    clearTimeout(resetFeedback);
+    resetFeedback = setTimeout(() => { button.textContent = 'Copy prompt'; }, 3500);
+  });
+}
 $('refresh').onclick=refresh;
 refresh();

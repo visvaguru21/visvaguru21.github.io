@@ -5,18 +5,98 @@
 <title>Developer dashboard · Eleven Layers Studio</title><link rel="stylesheet" href="dashboard.css"><script type="module" src="dashboard.mjs"></script></head>
 <body><header><a href="../" class="brand">Eleven Layers <span>Studio</span></a><a href="../#work">Open studio card ↗</a></header>
 <main><div class="intro"><p class="eyebrow">Developer profile</p><h1>Studio dashboard</h1><p>Keep the creations on your visiting card in step with the studio feed.</p></div>
-<section class="sync">
-  <div>
-    <p class="eyebrow">@eleven.layers.3d</p>
-    <h2>Update from Instagram</h2>
-    <p>Review new posts and pick their covers before publishing from a signed-in browser. Add <strong>#skipsite</strong> to any post you want to leave out.</p>
-    <div class="buttons"><button id="update">Copy review request</button><a href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a></div>
-    <p class="status" id="notice" role="status"></p>
+<section class="sync" aria-labelledby="prompts-title">
+  <div class="prompt-intro">
+    <div>
+      <p class="eyebrow">@eleven.layers.3d</p>
+      <h2 id="prompts-title">Studio update prompts</h2>
+      <p>Copy a prompt into Codex or ChatGPT with the <strong>eleven-layers-update</strong> skill available. Replace any text in brackets with your details.</p>
+    </div>
+    <div class="prompt-links">
+      <a href="https://chatgpt.com/" target="_blank" rel="noopener">Open ChatGPT ↗</a>
+      <a href="https://github.com/visvaguru21/visvaguru21.github.io/blob/main/studio-tools/SETUP.md" target="_blank" rel="noopener">Setup and access ↗</a>
+    </div>
   </div>
-  <div class="connection">
-    <h3>Run on demand</h3>
-    <p id="prompt">Use the eleven-layers-update skill to review my next studio card update.</p>
-    <a href="https://github.com/visvaguru21/visvaguru21.github.io/blob/main/studio-tools/SETUP.md" target="_blank" rel="noopener">Setup and access ↗</a>
+  <p class="visually-hidden" id="notice" role="status"></p>
+  <div class="prompt-group">
+    <h3>Start a review</h3>
+    <ul class="prompt-grid">
+      <li class="prompt-card">
+        <h4>Review my next update</h4>
+        <p id="prompt-review">Use the eleven-layers-update skill to review my next studio card update. Show a numbered preview and wait for me to publish.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-review" aria-label="Copy prompt for review my next update">Copy prompt</button>
+      </li>
+      <li class="prompt-card">
+        <h4>Show my current review</h4>
+        <p id="prompt-resume">Use the eleven-layers-update skill to show my current studio card review and its included, skipped, and pending posts. Leave the review open.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-resume" aria-label="Copy prompt for show my current review">Copy prompt</button>
+      </li>
+      <li class="prompt-card">
+        <h4>Start a fresh review</h4>
+        <p id="prompt-fresh">Use the eleven-layers-update skill to scan Instagram again and start a fresh review of my studio card update. Show the numbered preview and wait for me to publish.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-fresh" aria-label="Copy prompt for start a fresh review">Copy prompt</button>
+      </li>
+    </ul>
+  </div>
+  <div class="prompt-group">
+    <h3>Edit the review</h3>
+    <ul class="prompt-grid">
+      <li class="prompt-card">
+        <h4>Skip an item</h4>
+        <p id="prompt-skip">Use the eleven-layers-update skill to skip item [item number] in my current review. Keep the other item numbers as they are.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-skip" aria-label="Copy prompt for skip an item">Copy prompt</button>
+      </li>
+      <li class="prompt-card">
+        <h4>Restore an item</h4>
+        <p id="prompt-include">Use the eleven-layers-update skill to include item [item number] again in my current review.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-include" aria-label="Copy prompt for restore an item">Copy prompt</button>
+      </li>
+      <li class="prompt-card">
+        <h4>Change a cover photo</h4>
+        <p id="prompt-cover">Use the eleven-layers-update skill to use photo [photo number] from the Instagram album for item [item number] in my current review. Show me the new cover.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-cover" aria-label="Copy prompt for change a cover photo">Copy prompt</button>
+      </li>
+    </ul>
+  </div>
+  <div class="prompt-group">
+    <h3>Publish</h3>
+    <ul class="prompt-grid">
+      <li class="prompt-card">
+        <h4>Publish all included items</h4>
+        <p id="prompt-publish">Use the eleven-layers-update skill to publish all included items in my current review. Verify the live cards, covers, and Instagram links.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-publish" aria-label="Copy prompt for publish all included items">Copy prompt</button>
+      </li>
+      <li class="prompt-card">
+        <h4>Update my studio card now</h4>
+        <p id="prompt-direct">Use the eleven-layers-update skill to update my studio card from Instagram now. Publish verified eligible posts, honor my skips and #skipsite, and verify the live results.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-direct" aria-label="Copy prompt for update my studio card now">Copy prompt</button>
+      </li>
+    </ul>
+  </div>
+  <div class="prompt-group">
+    <h3>Check or revisit posts</h3>
+    <ul class="prompt-grid">
+      <li class="prompt-card">
+        <h4>Check pending posts</h4>
+        <p id="prompt-pending">Use the eleven-layers-update skill to show my pending posts and why each one is waiting.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-pending" aria-label="Copy prompt for check pending posts">Copy prompt</button>
+      </li>
+      <li class="prompt-card">
+        <h4>Recheck pending posts</h4>
+        <p id="prompt-retry">Use the eleven-layers-update skill to recheck my pending Instagram posts. Show which ones are eligible in a preview and wait for me to publish.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-retry" aria-label="Copy prompt for recheck pending posts">Copy prompt</button>
+      </li>
+      <li class="prompt-card">
+        <h4>Revisit a skipped post</h4>
+        <p id="prompt-reconsider">Use the eleven-layers-update skill to review this previously skipped Instagram post again [Instagram post link]. Show a preview if it qualifies.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-reconsider" aria-label="Copy prompt for revisit a skipped post">Copy prompt</button>
+      </li>
+      <li class="prompt-card">
+        <h4>Verify a recent publication</h4>
+        <p id="prompt-verify">Use the eleven-layers-update skill to verify the most recent studio card publication. Check the live cards, cover images, and source links, and tell me if any items still need verification.</p>
+        <button type="button" class="secondary" data-copy-prompt="prompt-verify" aria-label="Copy prompt for verify a recent publication">Copy prompt</button>
+      </li>
+    </ul>
   </div>
 </section>
 <div class="grid"><section><p class="eyebrow">Live site</p><h2>Gallery insights</h2><div class="numbers"><div><b id="count">—</b><span>Creations on the card</span></div><div><b id="imports">—</b><span>Added by sync</span></div></div><div id="previews"></div></section>

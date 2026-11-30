@@ -1,6 +1,6 @@
 # Studio card updates
 
-Open **Developer** at the bottom of the [studio card](https://visvaguru21.github.io/). Click **Copy review request** and paste it into the ChatGPT or Codex chat that can use the **eleven-layers-update** skill.
+Open **Developer** at the bottom of the [studio card](https://visvaguru21.github.io/). Under **Studio update prompts**, copy **Review my next update** or another prompt and paste it into a ChatGPT or Codex chat with the **eleven-layers-update** skill. Replace any text in brackets with your own details.
 
 The update uses an ordinary signed-in Instagram browser session. You can sign in directly on Instagram using your separate test account to view the studio’s public posts. The chat also needs authorized write access to the studio’s GitHub repository to publish a verified update.
 
