@@ -7,7 +7,6 @@ for (const file of ['index.html','eleven-layers-black.svg','assets','gallery','i
   await cp(file,'_site/'+file,{recursive:true});
 }
 await writeFile('_site/developer/config.json',JSON.stringify({
-  instagramConnected: process.env.INSTAGRAM_CONNECTED === 'true',
   analytics: code ? 'https://'+code+'.goatcounter.com' : null
 }));
 if (code) {
