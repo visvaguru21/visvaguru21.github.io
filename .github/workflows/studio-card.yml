@@ -21,7 +21,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - run: node --test studio-tools/sync.test.mjs
+      - run: node --test studio-tools/*.test.mjs
       - name: Prepare public website
         env:
           GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}

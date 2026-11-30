@@ -40,9 +40,13 @@ export function render(html,posts) {
   return html.replace(/(id="carousel-counter" aria-live="off">)01 \/ \d+/, (_,prefix)=>prefix+'01 / '+total);
 }
 
+export function optedOut(caption) {
+  return /#skipsite(?![\p{L}\p{M}\d_])/iu.test(caption || '');
+}
+
 export function preparePost(entry, known) {
   const code = postCode(entry.permalink);
-  if (known.has(code) || /#skipsite(?![\p{L}\p{M}\d_])/iu.test(entry.caption || '')) return null;
+  if (known.has(code) || optedOut(entry.caption)) return null;
   if (!/^\d{4}-\d{2}-\d{2}(?:T.+)?$/.test(entry.published) || !Number.isFinite(Date.parse(entry.published))) {
     throw Error('Missing verified publication date for ' + code + '.');
   }
@@ -57,7 +61,7 @@ export function preparePost(entry, known) {
   };
 }
 
-async function readCover(file) {
+export async function readCover(file) {
   const data = await readFile(file);
   if (!data.length || data.length > 12 * 1024 * 1024) throw Error('Use a cover image smaller than 12 MB.');
   if (data.subarray(0, 3).equals(Buffer.from([255, 216, 255]))) return { data, ext: 'jpg' };

@@ -1,12 +1,14 @@
 # Studio card updates
 
-Open **Developer** at the bottom of the [studio card](https://visvaguru21.github.io/). Click **Copy update request** and paste it into the ChatGPT or Codex chat that can use the **eleven-layers-update** skill.
+Open **Developer** at the bottom of the [studio card](https://visvaguru21.github.io/). Click **Copy review request** and paste it into the ChatGPT or Codex chat that can use the **eleven-layers-update** skill.
 
 The update uses an ordinary signed-in Instagram browser session. You can sign in directly on Instagram using your separate test account to view the studio’s public posts. The chat also needs authorized write access to the studio’s GitHub repository to publish a verified update.
 
 Post on Instagram as usual. A clear product name on the first caption line makes a good gallery title. Add **#skipsite** before importing if you want to leave a post out. The update checks the post caption and date, saves the cover to the site, and shows the newest imported items first. Selecting a card opens the original post. A post already in the gallery is skipped on later runs.
 
-To test the workflow without publishing, add **preview only** to your request. To see when an update reached the site, check **Recent updates** in the developer dashboard. Later caption edits and removals can be requested separately.
+The numbered review shows each proposed title, cover, and source post. Say **“Skip the second one,” “Use the third photo for the kumkum box,”** or **“Publish all.”** Publish all applies to the included items from the current review. To publish verified new posts without reviewing them first, say **“Update my studio card.”**
+
+The review history is stored locally in the checkout. It keeps posts marked with **#skipsite** or skipped by you out of future updates. Ask to review a skipped post again if you change your mind. Posts whose details could not be verified stay pending. After publishing, the skill checks the live card, selected cover, and Instagram link. You can also follow the deployment under **Recent updates** in the dashboard.
 
 ## Optional visitor insights
 
