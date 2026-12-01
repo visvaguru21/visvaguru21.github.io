@@ -170,9 +170,16 @@ async function main([command = 'status', first, second, third, fourth]) {
   } else {
     const review = activeReview(state, first);
     if (command === 'manifest') {
-      const manifest = review.codes.map(code => posts.get(code)).filter(post => post.status === 'ready').map(post => ({
-        permalink: post.permalink, title: post.title, published: post.published, cover: selectedCover(post).file,
-      }));
+      const manifest = [];
+      for (const [index, code] of review.codes.entries()) {
+        const post = posts.get(code);
+        if (post.status === 'ready') {
+          manifest.push({
+            item: index + 1, permalink: post.permalink, title: post.title,
+            published: post.published, cover: selectedCover(post).file,
+          });
+        }
+      }
       await writeFile(second, JSON.stringify(manifest, null, 2) + '\n', { mode: 0o600 });
       return { eligible: manifest.length };
     }

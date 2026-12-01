@@ -10,6 +10,10 @@ The numbered review shows each proposed title, cover, and source post. Say **“
 
 The review history is stored locally in the checkout. It keeps posts marked with **#skipsite** or skipped by you out of future updates. Ask to review a skipped post again if you change your mind. Posts whose details could not be verified stay pending. After publishing, the skill checks the live card, selected cover, and Instagram link. You can also follow the deployment under **Recent updates** in the dashboard.
 
+## WhatsApp Business catalog
+
+In **Studio update prompts**, copy **Review my WhatsApp catalog** to compare the gallery against your existing catalog in a linked WhatsApp Business browser. The review shows proposed additions and possible matches. You can also publish an included Instagram review to **WhatsApp only** or **both** destinations. Titles, selected covers and skips carry across. WhatsApp listing status is checked separately from the website deployment.
+
 ## Optional visitor insights
 
 Create or use a [GoatCounter site](https://www.goatcounter.com/) for the studio and keep its report private. Add its site code (the part before .goatcounter.com) as **GOATCOUNTER_CODE** in [GitHub Actions repository variables](https://github.com/visvaguru21/visvaguru21.github.io/settings/variables/actions). Run the **Studio card** workflow from GitHub Actions.
