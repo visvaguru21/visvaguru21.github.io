@@ -22,6 +22,25 @@
 }
 .button.catalogue-button:hover { background:#d4e4b7; }
 .catalogue-button svg { flex:none; }
+
+.product-enquiry {
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  max-width:100%;
+  min-height:44px;
+  margin-top:8px;
+  padding:0 12px;
+  border:1px solid #c4d1b6;
+  border-radius:999px;
+  background:#e6efd8;
+  color:#263824;
+  font-size:12px;
+  font-weight:700;
+  line-height:1.3;
+}
+.product-enquiry:hover { background:#d8e8c3; }
+.product-enquiry:focus-visible { outline-offset:2px; }
 </style></head><body id="top"><a href="#main" class="skip">Skip to content</a><div class="wrap"><header class="header"><a class="brand" href="#top" aria-label="Eleven Layers home"><svg xmlns="http://www.w3.org/2000/svg" viewBox="75 315 1110 550" aria-hidden="true">
   
   
@@ -79,6 +98,10 @@ const SITE_URL='https://visvaguru21.github.io';
 const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)');
 const dialog=document.querySelector('#project-dialog');
 const chooseForm=document.querySelector('#project-form');
+const whatsappChatURL=document.querySelector('.contact-tile.wa').href;
+function whatsappEnquiryURL(message){
+ return whatsappChatURL+'?text='+encodeURIComponent(message);
+}
 const chooseTitle=document.querySelector('#dialog-title');
 const chooseDescription=document.querySelector('#dialog-description');
 const chooseBody=dialog.querySelector('.choose-body');
@@ -141,7 +164,7 @@ chooseForm.addEventListener('submit',event=>{
  if(budget)lines.push('Approximate budget: '+budget);
  if(note)lines.push('','My idea: '+note);
  lines.push('','Could you suggest suitable options and share pricing and timelines?');
- window.open('https://wa.me/916369211299?text='+encodeURIComponent(lines.join('\n')),'_blank','noopener,noreferrer');
+ window.open(whatsappEnquiryURL(lines.join('\n')),'_blank','noopener,noreferrer');
 });
 renderChooseExamples();
 let toastTimer;function notify(message){clearTimeout(toastTimer);document.querySelector('#toast').textContent=message;toastTimer=setTimeout(()=>document.querySelector('#toast').textContent='',4000);}
@@ -151,6 +174,31 @@ async function shareCard(){let url=location.protocol==='file:'||['localhost','12
 document.querySelectorAll('[data-share]').forEach(b=>b.addEventListener('click',shareCard));
 document.querySelector('#copy-email').addEventListener('click',async()=>{try{if(navigator.clipboard&&window.isSecureContext){await navigator.clipboard.writeText('elevenlayers.studio@gmail.com');notify('Email address copied.');}else{window.prompt('Copy our email address:','elevenlayers.studio@gmail.com');}}catch{notify('elevenlayers.studio@gmail.com');}});
 const track=document.querySelector('#product-track');const slides=[...track.querySelectorAll('.product-slide')];const prev=document.querySelector('#previous');const next=document.querySelector('#next');
+
+for(const slide of slides){
+ const caption=slide.querySelector('.product-caption');
+ const product=caption.querySelector('h3').textContent.trim();
+ const source=slide.querySelector('.product-photo').href;
+ const message=[
+  'Hi Eleven Layers! I’m interested in this product: '+product+'.',
+  'Could you share the available options and pricing?',
+  '',
+  source
+ ].join('\n');
+ const enquiry=document.createElement('a');
+ enquiry.className='product-enquiry';
+ enquiry.href=whatsappEnquiryURL(message);
+ enquiry.target='_blank';
+ enquiry.rel='noopener noreferrer';
+ enquiry.textContent='Ask on WhatsApp';
+ enquiry.setAttribute('aria-label','Ask on WhatsApp about '+product);
+ const arrow=document.createElement('span');
+ arrow.setAttribute('aria-hidden','true');
+ arrow.textContent='↗';
+ enquiry.append(arrow);
+ caption.append(enquiry);
+}
+
 function step(){return slides[0].getBoundingClientRect().width+parseFloat(getComputedStyle(track).gap);}
 function updateCarousel(){let max=track.scrollWidth-track.clientWidth;let index=Math.min(slides.length,Math.round(track.scrollLeft/step())+1);document.querySelector('#carousel-counter').textContent=String(index).padStart(2,'0')+' / '+String(slides.length).padStart(2,'0');document.querySelector('#carousel-progress').style.width=(Math.min(1,(track.scrollLeft+track.clientWidth)/track.scrollWidth)*100)+'%';prev.disabled=track.scrollLeft<2;next.disabled=track.scrollLeft>=max-2;}
 function advance(dir){pauseAutoplay();track.scrollBy({left:step()*dir,behavior:reducedMotion.matches?'instant':'smooth'});}
