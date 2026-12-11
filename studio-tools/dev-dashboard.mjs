@@ -38,8 +38,40 @@ function parseArgs(argv) {
 const { port, openBrowser } = parseArgs(process.argv.slice(2));
 const resolvedRoot = path.resolve(root);
 
-const server = http.createServer((req, res) => {
-  const clean = decodeURIComponent((req.url || '/').split('?')[0]);
+const server = http.createServer(async (req, res) => {
+  const reqUrl = new URL(req.url || '/', 'http://127.0.0.1');
+  if (reqUrl.pathname.startsWith('/api/goatcounter/')) {
+    const endpoint = reqUrl.pathname.slice('/api/goatcounter/'.length);
+    if (!/^stats\/(?:total|hits|toprefs|locations|systems|browsers)$/.test(endpoint)) {
+      res.writeHead(404, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Unsupported analytics endpoint.' }));
+      return;
+    }
+    const auth = req.headers.authorization;
+    if (!auth) {
+      res.writeHead(401, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: 'Missing Authorization header.' }));
+      return;
+    }
+    try {
+      const upstreamUrl = new URL(`https://elevenlayers3d.goatcounter.com/api/v0/${endpoint}${reqUrl.search}`);
+      const upstream = await fetch(upstreamUrl, {
+        headers: { Authorization: auth, Accept: 'application/json' },
+      });
+      const body = await upstream.text();
+      res.writeHead(upstream.status, {
+        'Content-Type': upstream.headers.get('content-type') || 'application/json; charset=utf-8',
+        'Cache-Control': 'no-store',
+      });
+      res.end(body);
+    } catch (error) {
+      res.writeHead(502, { 'Content-Type': 'application/json' });
+      res.end(JSON.stringify({ error: error.message || 'Upstream GoatCounter request failed.' }));
+    }
+    return;
+  }
+
+  const clean = decodeURIComponent(reqUrl.pathname);
   let target = path.resolve(resolvedRoot, clean === '/' ? 'index.html' : clean.replace(/^\/+/, ''));
   if (!target.startsWith(resolvedRoot + path.sep) && target !== resolvedRoot) {
     res.writeHead(403);

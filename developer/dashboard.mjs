@@ -19,6 +19,16 @@ const $ = id => document.getElementById(id);
 const date = value => new Date(value).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' });
 
 let activeRange = '7d';
+let analyticsGeneration = 0;
+
+const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+
+function normalizeToken(value) {
+  return String(value || '')
+    .trim()
+    .replace(/^bearer\s+/i, '')
+    .trim();
+}
 
 async function json(url, options) {
   const r = await fetch(url, { cache: 'no-store', ...options });
@@ -113,34 +123,56 @@ function renderBarList(target, rows, emptyText) {
 
 function storedToken() {
   try {
-    return localStorage.getItem(TOKEN_KEY)?.trim() || '';
+    return normalizeToken(localStorage.getItem(TOKEN_KEY));
   } catch {
     return '';
   }
 }
 
 function saveToken(token) {
+  const cleaned = normalizeToken(token);
   try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
+    if (cleaned) localStorage.setItem(TOKEN_KEY, cleaned);
     else localStorage.removeItem(TOKEN_KEY);
   } catch {
     // ignore storage errors
   }
 }
 
-async function gcFetch(endpoint, token, params) {
-  const url = new URL(`${GOATCOUNTER_BASE}/api/v0/${endpoint}`);
+async function gcFetch(endpoint, token, params, attempt = 0) {
+  const isLocalProxy = location.hostname === '127.0.0.1' || location.hostname === 'localhost';
+  const basePath = isLocalProxy ? `${location.origin}/api/goatcounter/` : `${GOATCOUNTER_BASE}/api/v0/`;
+  const url = new URL(`${basePath}${endpoint}`);
   for (const [key, value] of Object.entries(params || {})) {
     if (value !== undefined && value !== '') url.searchParams.set(key, value);
   }
-  return json(url.href, {
+  const r = await fetch(url.href, {
+    cache: 'no-store',
     headers: {
       Authorization: `Bearer ${token}`,
     },
   });
+  if (r.status === 429 && attempt < 2) {
+    await sleep(1100);
+    return gcFetch(endpoint, token, params, attempt + 1);
+  }
+  if (!r.ok) {
+    let detail = `HTTP ${r.status}`;
+    try {
+      const err = await r.json();
+      if (err?.error) detail = err.error;
+    } catch {
+      // keep HTTP status fallback
+    }
+    const error = Error(detail);
+    error.status = r.status;
+    throw error;
+  }
+  return r.json();
 }
 
 async function analytics() {
+  const gen = ++analyticsGeneration;
   const token = storedToken();
   const bodyEl = $('analytics-body');
   const disconnectBtn = $('gc-disconnect');
@@ -167,13 +199,12 @@ async function analytics() {
 
   const { start, end } = getRangeBounds(activeRange);
   try {
-    const [totalRes, hitsRes, refsRes, locsRes, sysRes] = await Promise.all([
-      gcFetch('stats/total', token, { start, end }),
-      gcFetch('stats/hits', token, { start, end, limit: '50' }),
-      gcFetch('stats/toprefs', token, { start, end, limit: '8' }),
-      gcFetch('stats/locations', token, { start, end, limit: '6' }),
-      gcFetch('stats/systems', token, { start, end, limit: '6' }),
-    ]);
+    // Pace requests under GoatCounter's 4 req/sec rate limit
+    const totalRes = await gcFetch('stats/total', token, { start, end });
+    if (gen !== analyticsGeneration) return;
+    await sleep(300);
+    const hitsRes = await gcFetch('stats/hits', token, { start, end, limit: '50' });
+    if (gen !== analyticsGeneration) return;
 
     const hitsList = Array.isArray(hitsRes) ? hitsRes : hitsRes?.hits || [];
     const pageHits = hitsList.filter(item => !item.event);
@@ -213,27 +244,41 @@ async function analytics() {
       'No page visits recorded in this range yet.',
     );
 
+    if (bodyEl) bodyEl.hidden = false;
+
+    await sleep(300);
+    if (gen !== analyticsGeneration) return;
+    const refsRes = await gcFetch('stats/toprefs', token, { start, end, limit: '8' });
+    if (gen !== analyticsGeneration) return;
     const refs = (refsRes?.stats || []).map(item => ({
       label: item.name || item.id || 'Direct / QR',
       count: item.count || 0,
     }));
     renderBarList($('panel-referrers'), refs, 'No referrer breakdown recorded yet.');
 
+    await sleep(300);
+    if (gen !== analyticsGeneration) return;
+    const locsRes = await gcFetch('stats/locations', token, { start, end, limit: '6' });
+    if (gen !== analyticsGeneration) return;
     const locs = (locsRes?.stats || []).map(item => ({
       label: item.name || item.id || 'Unknown',
       count: item.count || 0,
     }));
     renderBarList($('panel-locations'), locs, 'No location data recorded yet.');
 
+    await sleep(300);
+    if (gen !== analyticsGeneration) return;
+    const sysRes = await gcFetch('stats/systems', token, { start, end, limit: '6' });
+    if (gen !== analyticsGeneration) return;
     const systems = (sysRes?.stats || []).map(item => ({
       label: item.name || item.id || 'Other device',
       count: item.count || 0,
     }));
     renderBarList($('panel-systems'), systems, 'No device data recorded yet.');
 
-    if (bodyEl) bodyEl.hidden = false;
     setStatus('');
   } catch (error) {
+    if (gen !== analyticsGeneration) return;
     if (bodyEl) bodyEl.hidden = true;
     const msg = error.status === 401 || error.status === 403
       ? 'GoatCounter rejected this API token (401/403). Make sure it has Read statistics permission.'
