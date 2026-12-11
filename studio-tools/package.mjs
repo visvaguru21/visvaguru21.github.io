@@ -70,17 +70,30 @@ for (const file of ['_site/index.html', '_site/idea-studio/index.html']) {
   html = rewriteSiteBaseUrl(html, baseUrl);
   if (code) {
     if (file === '_site/index.html') {
-      html = html.replace(/class="contact-tile (wa|ig|mail|phone)"/g, (tag, key) => {
-        const channel = { wa: 'WhatsApp', ig: 'Instagram', mail: 'Email', phone: 'Phone' }[key];
-        return (
-          tag +
-          ' data-goatcounter-click="contact-' +
-          channel.toLowerCase() +
-          '" data-goatcounter-title="' +
-          channel +
-          ' contact tap"'
+      html = html
+        .replace(/class="contact-tile (wa|ig|mail|phone)"/g, (tag, key) => {
+          const channel = { wa: 'WhatsApp', ig: 'Instagram', mail: 'Email', phone: 'Phone' }[key];
+          return (
+            tag +
+            ' data-goatcounter-click="contact-' +
+            channel.toLowerCase() +
+            '" data-goatcounter-title="' +
+            channel +
+            ' contact tap"'
+          );
+        })
+        .replace(
+          /class="button" href="https:\/\/wa\.me\/916369211299"/g,
+          'class="button" data-goatcounter-click="hero-whatsapp" data-goatcounter-title="Hero WhatsApp tap" href="https://wa.me/916369211299"',
+        )
+        .replace(
+          /class="product-enquiry"/g,
+          'class="product-enquiry" data-goatcounter-click="catalog-whatsapp" data-goatcounter-title="Catalog card WhatsApp tap"',
+        )
+        .replace(
+          /class="text-link catalogue-link"/g,
+          'class="text-link catalogue-link" data-goatcounter-click="whatsapp-catalogue" data-goatcounter-title="WhatsApp catalogue tap"',
         );
-      });
     } else {
       html = html.replace(/data-chat="(whatsapp|instagram)"/g, (attr, channel) => {
         return attr + ' data-goatcounter-click="studio-' + channel + '"';
