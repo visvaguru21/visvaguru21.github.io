@@ -25,18 +25,23 @@ node --test studio-tools/*.test.mjs
 node studio-tools/package.mjs
 
 # Optional: target Cloudflare Pages preview/production domain
-SITE_BASE_URL=https://elevenlayers.pages.dev node studio-tools/package.mjs
+SITE_BASE_URL=https://elevenlayers3d-studio.pages.dev node studio-tools/package.mjs
 # or:
-node studio-tools/package.mjs --base-url https://elevenlayers.pages.dev
+node studio-tools/package.mjs --base-url https://elevenlayers3d-studio.pages.dev
+
+# 3. One-command test + build + Cloudflare Pages deploy (requires `npx wrangler login`)
+node studio-tools/deploy.mjs
+
+# 4. Open local Developer Dashboard with live GoatCounter stats viewer
+node studio-tools/dev-dashboard.mjs
 ```
 
 `package.mjs` copies only public entries (`index.html`, `assets`, `gallery`, `idea-studio`, `styles`), rewrites canonical/OG/JSON-LD URLs on `/` and `/idea-studio/`, writes `_site/_headers` with strict CSP (no `'unsafe-inline'`, no `data:` URIs) and `/assets/parallax/*` caching headers, and excludes `developer/`.
 
-## Optional Visitor Insights (GoatCounter)
+## Visitor Insights & Local Developer Dashboard (GoatCounter)
 
-Set `GOATCOUNTER_CODE` (the subdomain before `.goatcounter.com`) when running `package.mjs` or in repository/Pages build variables:
+`deploy.mjs` defaults `GOATCOUNTER_CODE` to `elevenlayers3d` (override with `GOATCOUNTER_CODE=...` or `--goatcounter <code>` when calling `deploy.mjs`, or via env var on `package.mjs`):
 
-- Homepage (`_site/index.html`): injects `count.js` and `data-goatcounter-click` hooks for `contact-whatsapp`, `contact-instagram`, `contact-email`, and `contact-phone`.
+- Homepage (`_site/index.html`): injects `count.js` and `data-goatcounter-click` hooks for `hero-whatsapp`, `catalog-whatsapp`, `whatsapp-catalogue`, `contact-whatsapp`, `contact-instagram`, `contact-email`, and `contact-phone`.
 - Idea Studio (`_site/idea-studio/index.html`): injects `count.js` and `data-goatcounter-click` hooks for `studio-whatsapp` and `studio-instagram`.
-
-Removing `GOATCOUNTER_CODE` and rebuilding switches analytics off.
+- Local Developer Dashboard (`http://127.0.0.1:4174/developer/` via `node studio-tools/dev-dashboard.mjs`): lets operators paste a read-only GoatCounter API token (`localStorage` only, never committed to Git) to view live pageviews, button conversion taps, referrers, locations, and devices.

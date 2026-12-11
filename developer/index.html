@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com; object-src 'none'; base-uri 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://api.github.com https://elevenlayers3d.goatcounter.com; object-src 'none'; base-uri 'none'">
 <title>Developer dashboard · Eleven Layers Studio</title><link rel="icon" type="image/svg+xml" href="../assets/favicon.svg"><link rel="stylesheet" href="dashboard.css"><script type="module" src="dashboard.mjs"></script></head>
 <body><header><a href="../" class="brand">Eleven Layers <span>Studio</span></a><a href="../#work">Open studio card ↗</a></header>
 <main><div class="intro"><p class="eyebrow">Developer profile</p><h1>Studio dashboard</h1><p>Keep the creations on your visiting card in step with the studio feed.</p></div>
@@ -126,4 +126,62 @@
 </section>
 <div class="grid"><section><p class="eyebrow">Live site</p><h2>Gallery insights</h2><div class="numbers"><div><b id="count">—</b><span>Creations on the card</span></div><div><b id="imports">—</b><span>Added by sync</span></div></div><div id="previews"></div></section>
 <section><p class="eyebrow">Developer activity</p><h2>Recent updates</h2><ul id="runs"><li>Checking GitHub…</li></ul><button id="refresh" class="secondary">Refresh status</button></section></div>
-<section class="audience"><div><p class="eyebrow">Site activity</p><h2>Visitors &amp; contact taps</h2><p id="metrics">Checking analytics…</p></div><a id="report" hidden target="_blank" rel="noopener">Open private report ↗</a></section></main></body></html>
+<section class="audience" aria-labelledby="analytics-title">
+  <div class="analytics-head">
+    <div>
+      <p class="eyebrow">Live Site Activity · elevenlayers3d.goatcounter.com</p>
+      <h2 id="analytics-title">Visitors &amp; conversion taps</h2>
+      <p id="metrics">Connect your read-only GoatCounter API token once to pull live traffic, WhatsApp/Instagram taps, referrers, locations, and devices directly here.</p>
+    </div>
+    <div class="analytics-controls">
+      <div class="range-group" role="group" aria-label="Analytics date range">
+        <button type="button" class="secondary range-btn is-active" data-range="today" aria-pressed="true">Today</button>
+        <button type="button" class="secondary range-btn" data-range="7d" aria-pressed="false">7 days</button>
+        <button type="button" class="secondary range-btn" data-range="30d" aria-pressed="false">30 days</button>
+      </div>
+      <a id="report" href="https://elevenlayers3d.goatcounter.com" target="_blank" rel="noopener">Open GoatCounter ↗</a>
+    </div>
+  </div>
+
+  <form id="gc-auth-form" class="token-bar" autocomplete="off">
+    <div class="token-field">
+      <label for="gc-token">Read-only GoatCounter API token <span class="token-help">(User menu → API → Read statistics; stored only in this browser)</span></label>
+      <input id="gc-token" type="password" placeholder="Paste GoatCounter API token…" autocomplete="off" spellcheck="false">
+    </div>
+    <div class="token-actions">
+      <button type="submit" id="gc-connect">Save &amp; load live data</button>
+      <button type="button" id="gc-disconnect" class="secondary" hidden>Remove token</button>
+    </div>
+  </form>
+
+  <p id="analytics-status" class="analytics-status" role="status" aria-live="polite" hidden></p>
+
+  <div id="analytics-body" hidden>
+    <div class="numbers analytics-kpis">
+      <div><b id="stat-pageviews">—</b><span>Page views</span></div>
+      <div><b id="stat-events">—</b><span>Button taps</span></div>
+      <div><b id="stat-total">—</b><span>Total hits</span></div>
+      <div><b id="stat-updated">—</b><span>Last synced</span></div>
+    </div>
+
+    <div class="analytics-panels">
+      <div class="panel-card">
+        <h3>WhatsApp &amp; social button taps</h3>
+        <ul id="panel-events" class="bar-list"></ul>
+      </div>
+      <div class="panel-card">
+        <h3>Pages visited</h3>
+        <ul id="panel-pages" class="bar-list"></ul>
+      </div>
+      <div class="panel-card">
+        <h3>Top traffic sources</h3>
+        <ul id="panel-referrers" class="bar-list"></ul>
+      </div>
+      <div class="panel-card">
+        <h3>Locations &amp; devices</h3>
+        <ul id="panel-locations" class="bar-list"></ul>
+        <ul id="panel-systems" class="bar-list panel-sublist"></ul>
+      </div>
+    </div>
+  </div>
+</section></main></body></html>
