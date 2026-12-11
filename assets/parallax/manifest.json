@@ -1,0 +1,50 @@
+{
+  "generatedAt": "2026-12-11T06:37:33.718Z",
+  "layers": {
+    "hero-concept": {
+      "masterWidth": 5440,
+      "masterHeight": 3060,
+      "alpha": false,
+      "webp": [
+        {
+          "width": 1024,
+          "height": 576,
+          "path": "assets/parallax/hero-concept-1024w.webp",
+          "bytes": 33836
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "assets/parallax/hero-concept-1280w.webp",
+          "bytes": 51728
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "assets/parallax/hero-concept-1920w.webp",
+          "bytes": 105540
+        }
+      ],
+      "avif": [
+        {
+          "width": 1024,
+          "height": 576,
+          "path": "assets/parallax/hero-concept-1024w.avif",
+          "bytes": 17358
+        },
+        {
+          "width": 1280,
+          "height": 720,
+          "path": "assets/parallax/hero-concept-1280w.avif",
+          "bytes": 27582
+        },
+        {
+          "width": 1920,
+          "height": 1080,
+          "path": "assets/parallax/hero-concept-1920w.avif",
+          "bytes": 55357
+        }
+      ]
+    }
+  }
+}

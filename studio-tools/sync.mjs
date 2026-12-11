@@ -1,43 +1,19 @@
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
+import { renderCatalog } from './render-catalog.mjs';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
 const readJSON = async file => JSON.parse(await readFile(path.join(root, file), 'utf8'));
-const escape = value => String(value).replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 
 export function postCode(link) {
   const url = new URL(link);
-  if (url.protocol !== 'https:' || url.username || url.password || url.port || !['instagram.com','www.instagram.com'].includes(url.hostname)) throw Error('Unexpected Instagram permalink.');
+  if (url.protocol !== 'https:' || url.username || url.password || url.port || !['instagram.com', 'www.instagram.com'].includes(url.hostname)) {
+    throw Error('Unexpected Instagram permalink.');
+  }
   const match = url.pathname.match(/^\/(?:eleven\.layers\.3d\/)?(?:p|reel|tv)\/([\w-]+)\/?$/);
   if (!match) throw Error('Unrecognized Instagram post link.');
   return match[1];
-}
-
-function region(html,key,content) {
-  const start='<!-- instagram:'+key+' -->', end='<!-- /instagram:'+key+' -->';
-  const a=html.indexOf(start), b=html.indexOf(end);
-  if (a<0 || b<a) throw Error('Missing gallery template region '+key);
-  return html.slice(0,a+start.length)+content+html.slice(b);
-}
-
-export function render(html,posts) {
-  const base=region(html,'slides','').match(/<article class="product-slide"/g)?.length;
-  if (!base) throw Error('Existing studio gallery missing.');
-  const total=base+posts.length;
-  const slides=posts.map(({url,title,image},i)=>{
-    const name=escape(title), number=String(i+1).padStart(2,'0');
-    return '<article class="product-slide" data-imported aria-label="'+(i+1)+' of '+total+': '+name+'"><a class="product-photo" href="'+escape(url)+'" target="_blank" rel="noopener noreferrer"><img src="'+escape(image)+'" alt="'+name+'" loading="lazy" draggable="false"><span class="photo-number">'+number+'</span><span class="open-photo" aria-hidden="true">↗</span></a><div class="product-caption"><span>From our studio</span><h3>'+name+'</h3></div></article>';
-  });
-  let i=posts.length;
-  html=region(html,'slides','').replace(/<article class="product-slide" aria-label="\d+ of \d+: ([\s\S]*?)<span class="photo-number">\d+<\/span>/g,(_,content)=>{
-    i++; return '<article class="product-slide" aria-label="'+i+' of '+total+': '+content+'<span class="photo-number">'+String(i).padStart(2,'0')+'</span>';
-  });
-  if (i!==total) throw Error('Curated slide numbering changed. Check the template.');
-  html=region(html,'slides',slides.join('\n'));
-  const links=posts.map(p=>'<li><a href="'+escape(p.url)+'" target="_blank" rel="noopener noreferrer"><span>'+escape(p.title)+'</span><span aria-hidden="true">↗</span></a></li>');
-  html=region(html,'archive',links.length?'<section class="archive-group"><h3>Latest from Instagram</h3><ul>'+links.join('')+'</ul></section>':'');
-  return html.replace(/(id="carousel-counter" aria-live="off">)01 \/ \d+/, (_,prefix)=>prefix+'01 / '+total);
 }
 
 export function optedOut(caption) {
@@ -70,14 +46,30 @@ export async function readCover(file) {
   throw Error('Use a JPEG, PNG or WebP cover image.');
 }
 
+export function compareCatalog(a, b) {
+  return (b.published || '').localeCompare(a.published || '') || a.code.localeCompare(b.code);
+}
+
+export function mergeCatalog(existingCatalog, newItems) {
+  const byCode = new Map();
+  for (const item of existingCatalog) {
+    byCode.set(item.code, item);
+  }
+  for (const item of newItems) {
+    if (!byCode.has(item.code)) {
+      byCode.set(item.code, item);
+    }
+  }
+  return [...byCode.values()].sort(compareCatalog);
+}
+
 async function main([source, flag, ...extra]) {
   if (!source || (flag && flag !== '--apply') || extra.length) {
     throw Error('Usage: node studio-tools/sync.mjs --known | <manifest.json> [--apply]');
   }
-  const feed = await readJSON('gallery/feed.json');
-  const original = await readFile(path.join(root, 'index.html'), 'utf8');
-  const existingCodes = Array.from(original.matchAll(/instagram\.com\/(?:eleven\.layers\.3d\/)?(?:p|reel|tv)\/([\w-]+)/g), m => m[1]);
-  const known = new Set([...(await readJSON('studio-tools/reviewed.json')), ...feed.posts.map(post => post.code), ...existingCodes]);
+  const catalog = await readJSON('gallery/catalog.json');
+  const reviewed = await readJSON('studio-tools/reviewed.json');
+  const known = new Set([...reviewed, ...catalog.map(item => item.code)]);
   if (source === '--known' && !flag) {
     console.log([...known].sort().join('\n'));
     return;
@@ -90,8 +82,19 @@ async function main([source, flag, ...extra]) {
     const post = preparePost(entry, known);
     if (!post) continue;
     const { data, ext } = await readCover(entry.cover);
-    post.image = 'gallery/images/' + post.code + '.' + ext;
-    additions.push({ post, data });
+    const src = 'gallery/images/' + post.code + '.' + ext;
+    const catalogItem = {
+      code: post.code,
+      title: post.title,
+      caption: 'From our studio',
+      category: 'gifts',
+      src,
+      instagramUrl: post.url,
+      published: post.published,
+      imported: true,
+      cropBias: 'center',
+    };
+    additions.push({ catalogItem, data });
     known.add(post.code);
   }
   if (!additions.length) {
@@ -99,16 +102,20 @@ async function main([source, flag, ...extra]) {
     return;
   }
 
-  const posts = [...feed.posts, ...additions.map(entry => entry.post)];
-  posts.sort((a, b) => b.published.localeCompare(a.published) || a.code.localeCompare(b.code));
-  const html = render(original, posts);
+  const mergedCatalog = mergeCatalog(catalog, additions.map(entry => entry.catalogItem));
+  const originalHtml = await readFile(path.join(root, 'index.html'), 'utf8');
   if (flag === '--apply') {
+    const updatedHtml = renderCatalog(originalHtml, mergedCatalog);
     await mkdir(path.join(root, 'gallery/images'), { recursive: true });
-    for (const { post, data } of additions) await writeFile(path.join(root, post.image), data);
-    await writeFile(path.join(root, 'index.html'), html);
-    await writeFile(path.join(root, 'gallery/feed.json'), JSON.stringify({ ...feed, posts }, null, 2) + '\n');
+    for (const { catalogItem, data } of additions) {
+      await writeFile(path.join(root, catalogItem.src), data);
+    }
+    await writeFile(path.join(root, 'index.html'), updatedHtml);
+    await writeFile(path.join(root, 'gallery/catalog.json'), JSON.stringify(mergedCatalog, null, 2) + '\n');
+  } else if (originalHtml.includes('<!-- catalog:slides -->')) {
+    renderCatalog(originalHtml, mergedCatalog);
   }
-  console.log(JSON.stringify({ applied: flag === '--apply', added: additions.map(entry => entry.post) }, null, 2));
+  console.log(JSON.stringify({ applied: flag === '--apply', added: additions.map(entry => entry.catalogItem) }, null, 2));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

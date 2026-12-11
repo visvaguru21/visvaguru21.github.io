@@ -1,17 +1,17 @@
-name: Studio card
+name: Studio card CI
 on:
   push:
     branches: [main]
   workflow_dispatch:
 permissions: {}
 concurrency:
-  group: studio-production
+  group: studio-ci
   cancel-in-progress: false
 jobs:
-  build:
+  verify:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     permissions:
       contents: read
     steps:
@@ -22,24 +22,8 @@ jobs:
         with:
           node-version: 22
       - run: node --test studio-tools/*.test.mjs
-      - name: Prepare public website
+      - name: Verify Cloudflare Pages bundle
         env:
           GOATCOUNTER_CODE: ${{ vars.GOATCOUNTER_CODE }}
+          SITE_BASE_URL: https://elevenlayers3d-studio.pages.dev
         run: node studio-tools/package.mjs
-      - uses: actions/upload-pages-artifact@v3
-        with:
-          path: _site
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    permissions:
-      pages: write
-      id-token: write
-    environment:
-      name: github-pages
-      url: ${{ steps.publish.outputs.page_url }}
-    steps:
-      - name: Publish studio card
-        id: publish
-        uses: actions/deploy-pages@v4

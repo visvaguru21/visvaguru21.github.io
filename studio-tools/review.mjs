@@ -6,7 +6,9 @@ import { optedOut, postCode, preparePost, readCover } from './sync.mjs';
 
 const stateDirectory = fileURLToPath(new URL('../.studio-review/', import.meta.url));
 const stateFile = path.join(stateDirectory, 'state.json');
-const site = 'https://visvaguru21.github.io/';
+const rawSite = (process.env.SITE_BASE_URL || 'https://visvaguru21.github.io').trim();
+const parsedSite = new URL(rawSite);
+const site = (parsedSite.origin + parsedSite.pathname).replace(/\/?$/, '/');
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const integer = value => Number.isSafeInteger(value) && value > 0;
 const editableStatuses = new Set(['ready', 'skipped']);
@@ -99,16 +101,22 @@ async function liveResponse(endpoint) {
   return response;
 }
 
-export async function verifyCard(post, livePost, homepage, download) {
-  if (!livePost || livePost.title !== post.title || livePost.url !== post.permalink ||
-      postCode(livePost.url) !== post.code || !/^gallery\/images\/[\w-]+\.(?:jpg|png|webp)$/.test(livePost.image)) {
+/**
+ * Verify that a published review item matches the live `gallery/catalog.json` entry,
+ * appears on the homepage with `data-imported`, `data-instagram-url`, and `src`,
+ * and serves cover bytes matching the selected photo's SHA-256 digest.
+ */
+export async function verifyCard(post, liveItem, homepage, download) {
+  if (!liveItem || liveItem.code !== post.code || liveItem.title !== post.title ||
+      liveItem.instagramUrl !== post.permalink || postCode(liveItem.instagramUrl) !== post.code ||
+      liveItem.imported !== true || !/^gallery\/images\/[\w-]+\.(?:jpg|png|webp)$/.test(liveItem.src)) {
     throw Error('The live gallery entry does not match the review.');
   }
-  const rendered = [...homepage.matchAll(/<article class="product-slide" data-imported\b[^>]*>[\s\S]*?<\/article>/g)];
-  if (!rendered.some(([card]) => card.includes('href="' + post.permalink + '"') && card.includes('src="' + livePost.image + '"'))) {
+  const rendered = [...homepage.matchAll(/<article class="product-slide"[^>]*\bdata-imported(?:="true")?\b[^>]*>[\s\S]*?<\/article>/g)];
+  if (!rendered.some(([card]) => card.includes('data-instagram-url="' + post.permalink + '"') && card.includes('src="' + liveItem.src + '"'))) {
     throw Error('The card or its Instagram destination is missing from the live homepage.');
   }
-  const bytes = await download(livePost.image);
+  const bytes = await download(liveItem.src);
   if (hash(bytes) !== selectedCover(post).digest) throw Error('The live cover does not match the selected photo.');
 }
 
@@ -119,9 +127,10 @@ async function verifyReview(state, posts) {
     state.review.awaitingVerification = [];
     return { verified: [], awaiting: [] };
   }
-  const [feedResponse, homeResponse] = await Promise.all([liveResponse('gallery/feed.json'), liveResponse('')]);
-  const [feed, homepage] = await Promise.all([feedResponse.json(), homeResponse.text()]);
-  const liveByCode = new Map(feed.posts.map(post => [post.code, post]));
+  const [catalogResponse, homeResponse] = await Promise.all([liveResponse('gallery/catalog.json'), liveResponse('')]);
+  const [catalog, homepage] = await Promise.all([catalogResponse.json(), homeResponse.text()]);
+  if (!Array.isArray(catalog)) throw Error('Live gallery/catalog.json must be an array.');
+  const liveByCode = new Map(catalog.map(item => [item.code, item]));
   const results = { verified: [], awaiting: [] };
   for (const post of active) {
     try {

@@ -57,6 +57,19 @@ export const TEMPLATES = Object.freeze({
       'Keep personalization legible and do not introduce extra names, dates, or logos.',
     ],
   },
+  business: {
+    label: 'Business branding & 3D signage',
+    fields: [
+      { id: 'shopOrBrandName', label: 'Shop, clinic, or brand name' },
+      { id: 'mountOrSurface', label: 'Mounting surface or desk placement' },
+      { id: 'letteringStyle', label: 'Lettering or logo style' },
+    ],
+    guidance: [
+      'Confirm mounting surface and overall width in centimetres.',
+      'Share vector logo files (SVG/PDF) or clear front photos directly in WhatsApp chat.',
+      'Preserve exact brand spelling and logo proportions without inventing extra emblems or text.',
+    ],
+  },
   accessory: {
     label: 'Desk or home accessory',
     fields: [
@@ -85,3 +98,37 @@ export const TEMPLATES = Object.freeze({
 });
 
 export const REFERENCE_MODES = Object.freeze(['unspecified', 'will_attach', 'fictional']);
+
+export const SAMPLES = Object.freeze({
+  miniature: 'A miniature of me in my graduation gown, smiling and holding a book. I’d like my name on the base.',
+  vase: 'A sage-green spiral vase for dried flowers, about 20 cm tall, with a wide, stable base.',
+  business: 'A 3D wall logo for our bakery "Dhee Cakes", about 40 cm wide, in matte black and warm cream with clean raised lettering.',
+  accessory: 'A small desk organiser for my pens and phone, with a curved shape and my name on the front.',
+});
+
+export const PLACEHOLDERS = Object.freeze({
+  size: 'For example, about 20 cm tall',
+  colour: 'A colour or a combination you like',
+  style: 'Minimal, playful, sculptural…',
+  personalisation: 'Exact spelling, names, or text',
+  mustKeep: 'The details that matter most',
+  avoid: 'Anything you don’t want',
+  subject: 'One person, a couple, a pet…',
+  pose: 'Standing, seated, holding something…',
+  clothing: 'Clothes and accessories you have in mind',
+  baseText: 'Exact spelling for the base',
+  intendedUse: 'Dried flowers, a plant, or decorative use…',
+  opening: 'Wide, narrow, or a shape you have in mind',
+  surfacePattern: 'Spiral, smooth, ribbed…',
+  occasion: 'A birthday, a wedding, a celebration…',
+  recipient: 'Who is it for?',
+  giftFunction: 'A keepsake, a magnet, a name keychain…',
+  shopOrBrandName: 'Exact spelling of your shop, clinic, or brand',
+  mountOrSurface: 'Wall, reception desk, glass door, or freestanding…',
+  letteringStyle: 'Raised 3D letters, layered logo badge, bold or minimal…',
+  function: 'What should it hold or help you do?',
+  fittingDimensions: 'Include measurements and units, if known',
+  mounting: 'Freestanding, on a wall, attached…',
+  purpose: 'What is the object for?',
+  features: 'Describe the features you imagine',
+});

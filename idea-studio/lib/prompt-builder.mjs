@@ -25,6 +25,13 @@ export function getTemplateFields(category = 'custom') {
   return [...COMMON_FIELDS, ...TEMPLATES[category].fields].map(field => ({ ...field }));
 }
 
+export function formatDetailLines(input) {
+  const brief = normalizeIdea(input);
+  return getTemplateFields(brief.category)
+    .filter(field => brief.details[field.id])
+    .map(field => `${field.label}: ${brief.details[field.id]}`);
+}
+
 export function normalizeIdea(input) {
   if (!input || typeof input !== 'object' || Array.isArray(input)) {
     throw new IdeaInputError('Provide an idea description.', 'idea');

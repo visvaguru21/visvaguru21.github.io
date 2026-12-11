@@ -1,2 +1,6 @@
 /_site/
 /.studio-review/
+/.wrangler/
+/design-assets/masters/
+tools/__pycache__/
+
